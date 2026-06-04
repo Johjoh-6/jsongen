@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	lang "jsongen/internal/lang"
 )
 
 // Config holds all CLI configuration
@@ -13,14 +15,6 @@ type Config struct {
 	Lang   string
 	Output string
 	Pretty bool
-}
-
-// SupportedLanguages maps flags to language names
-var SupportedLanguages = map[string]string{
-	"go": "Go",
-	"ts": "TypeScript",
-	"py": "Python",
-	"rs": "Rust",
 }
 
 // ConfigDir returns the directory for jsongen config
@@ -61,20 +55,10 @@ func LoadDefaultLanguage() (string, error) {
 	return string(data), nil
 }
 
-// NormalizeLanguage converts aliases to canonical flags
-func NormalizeLanguage(lang string) (string, bool) {
-	switch strings.ToLower(lang) {
-	case "go", "golang":
-		return "go", true
-	case "ts", "typescript":
-		return "ts", true
-	case "py", "python":
-		return "py", true
-	case "rs", "rust":
-		return "rs", true
-	default:
-		return "", false
-	}
+// NormalizeLanguage converts aliases to canonical flags and returns the normalized lang + valid flag
+func NormalizeLanguage(langStr string) (string, bool) {
+	_, ok := lang.SupportedLangs[strings.ToLower(langStr)]
+	return strings.ToLower(langStr), ok
 }
 
 // Validate checks the configuration is valid
@@ -83,7 +67,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("language must be specified")
 	}
 
-	_, ok := NormalizeLanguage(c.Lang)
+	_, ok := lang.SupportedLangs[strings.ToLower(c.Lang)]
 	if !ok {
 		return fmt.Errorf("unsupported language: %s", c.Lang)
 	}
