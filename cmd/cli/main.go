@@ -2,9 +2,12 @@ package main
 
 import (
 	"fmt"
+	"jsongen/internal/lang"
+	"jsongen/internal/utils"
 	"jsongen/pkg/config"
 	"log"
 	"os"
+	"sort"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -41,8 +44,27 @@ var generateCmd = &cobra.Command{
 			log.Fatalf("Configuration error: %v\n", err)
 		}
 
-		if err := generator.Run(cfg); err != nil {
+		// Get the appropriate generator
+		generator, err := lang.GetGenerator(cfg.Lang)
+		if err != nil {
+			log.Fatalf("Failed to get generator: %v\n", err)
+		}
+
+		// Read input (file or clipboard)
+		jsonData, err := utils.ReadInput(cfg.Input)
+		if err != nil {
+			log.Fatalf("Failed to read input: %v\n", err)
+		}
+
+		// Generate code
+		code, err := generator.Generate(jsonData, cfg.Pretty)
+		if err != nil {
 			log.Fatalf("Generation failed: %v\n", err)
+		}
+
+		// Write output
+		if err := utils.WriteOutput(cfg.Output, code); err != nil {
+			log.Fatalf("Failed to write output: %v\n", err)
 		}
 	},
 }
@@ -81,36 +103,37 @@ var setDefaultCmd = &cobra.Command{
 	},
 }
 
-var helpCmd = &cobra.Command{
-	Use:   "help",
-	Short: "Show help for a command",
-	Long:  "Show help for a command.",
-	Run: func(cmd *cobra.Command, args []string) {
-		if len(args) == 0 {
-			rootCmd.Help()
-			return
-		}
-		for _, arg := range args {
-			if cmd := rootCmd.Find(arg); cmd != nil {
-				cmd.Help()
-			} else {
-				fmt.Printf("Unknown command: %s\n", arg)
-			}
-		}
-	},
-}
+// var helpCmd = &cobra.Command{
+// 	Use:   "help",
+// 	Short: "Show help for a command",
+// 	Long:  "Show help for a command.",
+// 	Run: func(cmd *cobra.Command, args []string) {
+// 		if len(args) == 0 {
+// 			rootCmd.Help()
+// 			return
+// 		}
+
+// 		cmd, _, err := rootCmd.Find(args)
+// 		if err != nil {
+// 			fmt.Printf("Unknown command: %s\n", args)
+// 			return
+// 		}
+// 		cmd.Help()
+// 	},
+// }
 
 func getLanguageList() []string {
 	keys := make([]string, 0, len(config.SupportedLanguages))
 	for k := range config.SupportedLanguages {
 		keys = append(keys, k)
 	}
-	strings.Sort(keys)
+	// sort the keys alphabetically
+	sort.Strings(keys)
 	return keys
 }
 
 func init() {
-	rootCmd.AddCommand(generateCmd, listCmd, setDefaultCmd, helpCmd)
+	rootCmd.AddCommand(generateCmd, listCmd, setDefaultCmd)
 
 	generateCmd.Flags().StringVarP(&inputFlag, "input", "i", "", "Path to JSON file (omit to use clipboard)")
 	generateCmd.Flags().StringVarP(&langFlag, "lang", "l", "", "Target language (default: go)")

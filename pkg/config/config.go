@@ -17,12 +17,10 @@ type Config struct {
 
 // SupportedLanguages maps flags to language names
 var SupportedLanguages = map[string]string{
-	"go":   "Go",
-	"ts":   "TypeScript",
-	"py":   "Python",
-	"java": "Java",
-	"rs":   "Rust",
-	"kt":   "Kotlin",
+	"go": "Go",
+	"ts": "TypeScript",
+	"py": "Python",
+	"rs": "Rust",
 }
 
 // ConfigDir returns the directory for jsongen config
@@ -74,10 +72,6 @@ func NormalizeLanguage(lang string) (string, bool) {
 		return "py", true
 	case "rs", "rust":
 		return "rs", true
-	case "kt", "kotlin":
-		return "kt", true
-	case "java":
-		return "java", true
 	default:
 		return "", false
 	}
