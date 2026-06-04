@@ -29,7 +29,7 @@ go install github.com/yourusername/jsongen@latest
 Once installed, you can run `jsongen` from the terminal.
 
 ```bash
-jsongen -input data.json -lang go -output models.go
+jsongen generate -input data.json -lang go -output models.go
 ```
 
 ---
@@ -61,24 +61,41 @@ Download the pre-built binary for your platform from the [releases page](#) and 
 
 ## Usage
 
+### Commands
+
+
+| Command                      | Description                          |
+| ---------------------------- | ------------------------------------ |
+| `jsongen generate`           | Generate code from JSON              |
+| `jsongen help`               | Show help for a command              |
+| `jsongen list`               | List all supported languages         |
+| `jsongen set-default <lang>` | Set default language for future runs |
+
+
 ### Basic Command
 
 ```bash
-jsongen -input data.json -lang go -output models.go
+jsongen generate -input data.json -lang go -output models.go
 ```
 
 ### From Clipboard
 
 ```bash
 # Paste JSON from clipboard (no -input flag)
-jsongen -lang ts -output types.ts
+jsongen generate -lang ts -output types.ts
 ```
 
 ### Print to Terminal
 
 ```bash
 # Omit -output to print result to stdout
-jsongen -input data.json -lang python
+jsongen generate -input data.json -lang python
+```
+
+### Set Default Language
+
+```bash
+jsongen set-default ts
 ```
 
 ---
@@ -103,7 +120,7 @@ Given `data.json`:
 Run:
 
 ```bash
-jsongen -input data.json -lang go -output models.go
+jsongen generate -input data.json -lang go -output models.go
 ```
 
 Output (`models.go`):
@@ -122,7 +139,7 @@ type User struct {
 ### Generate TypeScript Types
 
 ```bash
-jsongen -input data.json -lang ts -output types.ts
+jsongen generate -input data.json -lang ts -output types.ts
 ```
 
 Output (`types.ts`):
@@ -139,7 +156,7 @@ export interface User {
 ### Generate Python Dataclasses
 
 ```bash
-jsongen -input data.json -lang python -output models.py
+jsongen generate -input data.json -lang python -output models.py
 ```
 
 Output (`models.py`):
@@ -174,15 +191,15 @@ class User:
 ## 📌 Options
 
 
-| Flag           | Description                                         | Required | Default   |
-| -------------- | --------------------------------------------------- | -------- | --------- |
-| `-input`       | Path to JSON file (or omit for clipboard)           | No       | Clipboard |
-| `-lang`        | Target language (see table above)                   | No       | go        |
-| `-output`      | Output file path (omit to print to stdout)          | No       | stdout    |
-| `-pretty`      | Pretty-print the output code                        | No       | false     |
-| `-set-default` | Set default language for future runs (omit `-lang`) | No       | go        |
-| `-help`        | Show help message                                   | No       | -         |
+| Flag      | Description                                | Required | Default   |
+| --------- | ------------------------------------------ | -------- | --------- |
+| `-input`  | Path to JSON file (or omit for clipboard)  | No       | Clipboard |
+| `-lang`   | Target language (see table above)          | No       | go*       |
+| `-output` | Output file path (omit to print to stdout) | No       | stdout    |
+| `-pretty` | Pretty-print the output code               | No       | false     |
 
+
+*Default can be changed using `jsongen set-default <lang>`
 
 ---
 
