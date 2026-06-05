@@ -77,7 +77,7 @@ var listCmd = &cobra.Command{
 		languages := getLanguageList()
 		fmt.Println("Supported languages:")
 		for _, lang := range languages {
-			fmt.Printf("  - %s (%s)\n", config.SupportedLanguages[lang], lang)
+			fmt.Printf("  - %s (%s)\n", lang, lang)
 		}
 	},
 }
@@ -103,28 +103,9 @@ var setDefaultCmd = &cobra.Command{
 	},
 }
 
-// var helpCmd = &cobra.Command{
-// 	Use:   "help",
-// 	Short: "Show help for a command",
-// 	Long:  "Show help for a command.",
-// 	Run: func(cmd *cobra.Command, args []string) {
-// 		if len(args) == 0 {
-// 			rootCmd.Help()
-// 			return
-// 		}
-
-// 		cmd, _, err := rootCmd.Find(args)
-// 		if err != nil {
-// 			fmt.Printf("Unknown command: %s\n", args)
-// 			return
-// 		}
-// 		cmd.Help()
-// 	},
-// }
-
 func getLanguageList() []string {
-	keys := make([]string, 0, len(config.SupportedLanguages))
-	for k := range config.SupportedLanguages {
+	keys := make([]string, 0, len(lang.SupportedLangs))
+	for k := range lang.SupportedLangs {
 		keys = append(keys, k)
 	}
 	// sort the keys alphabetically
