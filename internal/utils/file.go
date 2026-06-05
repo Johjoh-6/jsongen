@@ -3,8 +3,7 @@ package utils
 import (
 	"fmt"
 	"os"
-
-	"golang.design/x/clipboard"
+	"path/filepath"
 )
 
 // ReadInput reads JSON from file or clipboard
@@ -12,7 +11,19 @@ func ReadInput(path string) ([]byte, error) {
 	if path == "" {
 		return ReadClipboard()
 	}
-	return os.ReadFile(path)
+
+	// clean the path
+	cleanPath := filepath.Clean(path)
+	dir := filepath.Dir(cleanPath)
+
+	// use root to scope file access
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+
+	return root.ReadFile(filepath.Base(cleanPath))
 }
 
 // WriteOutput writes code to file or stdout
@@ -21,18 +32,31 @@ func WriteOutput(path string, code string) error {
 		fmt.Print(code)
 		return nil
 	}
-	return os.WriteFile(path, []byte(code), 0644)
-}
 
-// ReadClipboard reads from system clipboard
-func ReadClipboard() ([]byte, error) {
-	err := clipboard.Init()
+	// clean the path
+	cleanPath := filepath.Clean(path)
+	dir := filepath.Dir(cleanPath)
+
+	// create the directory if it doesn't exist
+	if err := os.MkdirAll(dir, 0750); err != nil {
+		return err
+	}
+
+	// use root to scope file access
+	root, err := os.OpenRoot(dir)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	data := clipboard.Read(clipboard.FmtText)
-	if data == nil {
-		return nil, fmt.Errorf("clipboard is empty")
+	defer root.Close()
+
+	file, err := root.Create(filepath.Base(cleanPath))
+	if err != nil {
+		return err
 	}
-	return data, nil
+	defer file.Close()
+
+	if _, err = file.WriteString(code); err != nil {
+		return err
+	}
+	return file.Chmod(0600)
 }

@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	lang "jsongen/internal/lang"
 )
 
 // Config holds all CLI configuration
@@ -15,13 +17,8 @@ type Config struct {
 	Pretty bool
 }
 
-// SupportedLanguages maps flags to language names
-var SupportedLanguages = map[string]string{
-	"go": "Go",
-	"ts": "TypeScript",
-	"py": "Python",
-	"rs": "Rust",
-}
+const DefaultConfigDir = ".jsongen"
+const DefaultLangFile = "default-lang"
 
 // ConfigDir returns the directory for jsongen config
 func ConfigDir() (string, error) {
@@ -29,7 +26,7 @@ func ConfigDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".jsongen"), nil
+	return filepath.Join(home, DefaultConfigDir), nil
 }
 
 // SaveDefaultLanguage saves the default language to config
@@ -39,11 +36,27 @@ func SaveDefaultLanguage(lang string) error {
 		return err
 	}
 
-	if err := os.MkdirAll(dir, 0755); err != nil {
+	if err := os.MkdirAll(dir, 0750); err != nil {
 		return err
 	}
 
-	return os.WriteFile(filepath.Join(dir, "default-lang"), []byte(lang), 0644)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+
+	file, err := root.Create(DefaultLangFile)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	if _, err := file.WriteString(lang); err != nil {
+		return err
+	}
+
+	return file.Chmod(0600)
 }
 
 // LoadDefaultLanguage loads the default language from config
@@ -53,7 +66,13 @@ func LoadDefaultLanguage() (string, error) {
 		return "", err
 	}
 
-	data, err := os.ReadFile(filepath.Join(dir, "default-lang"))
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return "", err
+	}
+	defer root.Close()
+
+	data, err := root.ReadFile(DefaultLangFile)
 	if err != nil {
 		return "", err
 	}
@@ -61,20 +80,10 @@ func LoadDefaultLanguage() (string, error) {
 	return string(data), nil
 }
 
-// NormalizeLanguage converts aliases to canonical flags
-func NormalizeLanguage(lang string) (string, bool) {
-	switch strings.ToLower(lang) {
-	case "go", "golang":
-		return "go", true
-	case "ts", "typescript":
-		return "ts", true
-	case "py", "python":
-		return "py", true
-	case "rs", "rust":
-		return "rs", true
-	default:
-		return "", false
-	}
+// NormalizeLanguage converts aliases to canonical flags and returns the normalized lang + valid flag
+func NormalizeLanguage(langStr string) (string, bool) {
+	_, ok := lang.SupportedLangs[strings.ToLower(langStr)]
+	return strings.ToLower(langStr), ok
 }
 
 // Validate checks the configuration is valid
@@ -83,7 +92,7 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("language must be specified")
 	}
 
-	_, ok := NormalizeLanguage(c.Lang)
+	_, ok := lang.SupportedLangs[strings.ToLower(c.Lang)]
 	if !ok {
 		return fmt.Errorf("unsupported language: %s", c.Lang)
 	}

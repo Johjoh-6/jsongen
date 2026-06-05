@@ -3,6 +3,9 @@ name: tests
 on:
     pull_request:
         branches: [main]
+env:
+    CGO_ENABLED: 0
+    GOFLAGS: -tags=noclipboard
 
 jobs:
     tests:
