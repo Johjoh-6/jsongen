@@ -98,6 +98,8 @@ jsongen generate -input data.json -lang python
 jsongen set-default ts
 ```
 
+> This command sets the default language for future runs. It saves the language preference in your config file placed in `~/.jsongen/default_lang`.
+
 ---
 
 ## 📖 Examples
@@ -184,6 +186,7 @@ class User:
 | Python     | `py`   | Dataclasses       |
 | Java       | `java` | Classes           |
 | Rust       | `rs`   | Structs           |
+| Swift      | `swift`| Structs           |
 
 
 ---
