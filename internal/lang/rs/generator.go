@@ -24,7 +24,7 @@ func (g *RustGenerator) Generate(jsonData []byte, pretty bool) (string, error) {
 	for name, fields := range data {
 		if fieldMap, ok := fields.(map[string]any); ok {
 			// Struct definition with serde derive
-			sb.WriteString(fmt.Sprintf("#[derive(Debug, Serialize, Deserialize)]\n"))
+			sb.WriteString("#[derive(Debug, Serialize, Deserialize)]\n")
 			sb.WriteString(fmt.Sprintf("pub struct %s {\n", utils.Capitalize(name)))
 
 			for fieldName, fieldType := range fieldMap {

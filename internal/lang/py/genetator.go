@@ -24,7 +24,7 @@ func (g *PythonGenerator) Generate(jsonData []byte, pretty bool) (string, error)
 
 	for name, fields := range data {
 		if fieldMap, ok := fields.(map[string]any); ok {
-			sb.WriteString(fmt.Sprintf("@dataclass\n"))
+			sb.WriteString("@dataclass\n")
 			sb.WriteString(fmt.Sprintf("class %s:\n", utils.Capitalize(name)))
 			for fieldName, fieldType := range fieldMap {
 				pyType := inferPythonType(fieldType)
