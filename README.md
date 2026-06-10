@@ -24,7 +24,10 @@ Install `jsongen` using Go:
 
 ```bash
 go install https://github.com/Johjoh-6/jsongen
+# and run 
+make install
 ```
+> This will install `jsongen` to your `$HOME/bin` directory. And add it to your `$PATH`.
 
 Once installed, you can run `jsongen` from the terminal.
 
@@ -39,8 +42,7 @@ jsongen generate -input data.json -lang go -output models.go
 ### Using Go (Recommended)
 
 ```bash
-go install https://github.com/Johjoh-6/jsongen
-```
+go install https://github.com/Johjoh-6/jsongen```
 
 ### From Source
 
@@ -51,11 +53,13 @@ cd jsongen
 go build -o jsongen
 # Or with Make
 make build
+# Or install to your $HOME/bin
+make install
 ```
 
-### Manual Download
+<!--### Manual Download
 
-Download the pre-built binary for your platform from the [releases page](#) and place it in your `PATH`.
+Download the pre-built binary for your platform from the [releases page](#) and place it in your `PATH`.-->
 
 ---
 
@@ -224,6 +228,7 @@ We use CI on pull requests to the `main` branch. This will trigger:
 - Nullable/optional field detection
 - Enum generation
 - Plugin system for new languages
+- Easy installation via `github`
 
 ---
 
