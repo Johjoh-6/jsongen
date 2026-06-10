@@ -23,7 +23,7 @@
 Install `jsongen` using Go:
 
 ```bash
-go install github.com/yourusername/jsongen@latest
+go install https://github.com/Johjoh-6/jsongen
 ```
 
 Once installed, you can run `jsongen` from the terminal.
@@ -39,13 +39,13 @@ jsongen generate -input data.json -lang go -output models.go
 ### Using Go (Recommended)
 
 ```bash
-go install github.com/yourusername/jsongen@latest
+go install https://github.com/Johjoh-6/jsongen
 ```
 
 ### From Source
 
 ```bash
-git clone https://github.com/yourusername/jsongen.git
+git clone https://github.com/Johjoh-6/jsongen.git
 cd jsongen
 # Build the binary
 go build -o jsongen
