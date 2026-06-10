@@ -32,31 +32,23 @@ func ParseJSON(jsonData []byte) (*ParsedResult, error) {
 		Structs: make([]Struct, 0),
 	}
 
-	// Parse root based on type
 	switch data := root.(type) {
 	case map[string]any:
-		for name, value := range data {
-			if obj, ok := value.(map[string]any); ok {
-				parseObject(obj, utils.Capitalize(name), result)
-			} else if arr, ok := value.([]any); ok && len(arr) > 0 {
-				parseObject(map[string]any{"element": arr[0]}, utils.Capitalize(name)+"Element", result)
-			}
-		}
-		if len(data) == 1 {
-			// If single key, use it as root type
-			for name, value := range data {
-				if _, ok := value.(map[string]any); ok {
-					result.RootType = utils.Capitalize(name)
-				}
-			}
-		}
+		parseObject(data, "Root", result)
+		result.RootType = "Root"
 	case []any:
 		if len(data) > 0 {
-			parseObject(map[string]any{"root": data[0]}, "Root", result)
+			// For root-level arrays, wrap the first element in a struct named "Root"
+			parseObject(map[string]any{"element": data[0]}, "Root", result)
 			result.RootType = "[]Root"
 		}
 	default:
 		return nil, fmt.Errorf("unsupported JSON root type: %T", root)
+	}
+
+	// Reverse to ensure Root comes first (parent before children)
+	for i, j := 0, len(result.Structs)-1; i < j; i, j = i+1, j-1 {
+		result.Structs[i], result.Structs[j] = result.Structs[j], result.Structs[i]
 	}
 
 	return result, nil
@@ -75,7 +67,7 @@ func parseObject(obj map[string]any, typeName string, result *ParsedResult) {
 	for fieldName, value := range obj {
 		fieldType, isArray := parseValue(value, fieldName, result)
 		s.Fields = append(s.Fields, Field{
-			Name:    fieldName,
+			Name:    fieldName, // Preserve original name for JSON tags
 			Type:    fieldType,
 			IsArray: isArray,
 		})
@@ -88,31 +80,26 @@ func parseValue(value any, name string, result *ParsedResult) (string, bool) {
 	switch v := value.(type) {
 	case nil:
 		return "Any", false
-
 	case bool:
 		return "bool", false
-
 	case float64:
 		if v == float64(int64(v)) {
 			return "int", false
 		}
 		return "float64", false
-
 	case string:
 		return "string", false
-
 	case map[string]any:
-		nestedName := utils.Capitalize(name)
+		nestedName := utils.Capitalize(name) // Capitalize for Go type names
 		parseObject(v, nestedName, result)
 		return nestedName, false
-
 	case []any:
 		if len(v) == 0 {
 			return "Any", true
 		}
+		// For nested arrays, append "Element" to the field name
 		elemType, _ := parseValue(v[0], name+"Element", result)
 		return elemType, true
-
 	default:
 		return "Any", false
 	}
