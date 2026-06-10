@@ -23,7 +23,7 @@ func (g *PythonGenerator) Generate(jsonData []byte, pretty bool) (string, error)
 	sb.WriteString("from typing import List, Any\n\n")
 
 	for _, s := range result.Structs {
-		sb.WriteString(fmt.Sprintf("@dataclass\n"))
+		sb.WriteString("@dataclass\n")
 		sb.WriteString(fmt.Sprintf("class %s:\n", s.Name))
 		for _, field := range s.Fields {
 			pyType := mapTypeToPython(field.Type, field.IsArray)

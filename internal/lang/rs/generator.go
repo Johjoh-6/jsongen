@@ -22,7 +22,7 @@ func (g *RustGenerator) Generate(jsonData []byte, pretty bool) (string, error) {
 	sb.WriteString("use serde::{Deserialize, Serialize};\n\n")
 
 	for _, s := range result.Structs {
-		sb.WriteString(fmt.Sprintf("#[derive(Debug, Serialize, Deserialize)]\n"))
+		sb.WriteString("#[derive(Debug, Serialize, Deserialize)]\n")
 		sb.WriteString(fmt.Sprintf("pub struct %s {\n", s.Name))
 		for _, field := range s.Fields {
 			rsType := mapTypeToRust(field.Type, field.IsArray)
