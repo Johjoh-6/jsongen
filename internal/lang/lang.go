@@ -26,7 +26,7 @@ var SupportedLangs = map[string]string{"go": "Go", "ts": "TypeScript", "py": "Py
 
 // GetSupportedLanguages returns all supported languages
 func GetSupportedLanguages() []Language {
-	langs := make([]Language, len(SupportedLangs))
+	langs := []Language{}
 	for flag, name := range SupportedLangs {
 		langs = append(langs, Language{Flag: flag, Name: name})
 	}
