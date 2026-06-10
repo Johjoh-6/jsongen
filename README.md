@@ -219,10 +219,8 @@ We use CI on pull requests to the `main` branch. This will trigger:
 
 ## 🛠️ Roadmap
 
-- Support for nested JSON structures
 - Custom template support
 - Configuration file for defaults
-- Support for arrays and slices
 - Nullable/optional field detection
 - Enum generation
 - Plugin system for new languages
